@@ -18,7 +18,7 @@ async fn execute_search(vector: Vec<f32>, limit: usize, verbose: bool) -> Result
 }
 
 /// Executes the semantic search command.
-/// 
+///
 /// Handles query parsing for tags and text-embedding generation.
 pub async fn search_cmd(
     query: String,
@@ -31,7 +31,12 @@ pub async fn search_cmd(
     let gpu_id = config.gpu_ids.as_ref().and_then(|ids| ids.first()).copied();
     let model = SmartModel::new(model_id, use_gpu, gpu_id)?;
 
-    let final_vector = resolve_query(&query, config, |text| model.get_text_embedding(text), |path| model.get_image_embedding(path))?;
+    let final_vector = resolve_query(
+        &query,
+        config,
+        |text| model.get_text_embedding(text),
+        |path| model.get_image_embedding(path),
+    )?;
 
     execute_search(final_vector, limit, verbose).await
 }
@@ -42,8 +47,8 @@ fn resolve_query<FT, FI>(
     config: &crate::config::Config,
     get_text_emb: FT,
     get_image_emb: FI,
-) -> Result<Vec<f32>> 
-where 
+) -> Result<Vec<f32>>
+where
     FT: Fn(&str) -> Result<Vec<f32>>,
     FI: Fn(&std::path::Path) -> Result<Vec<f32>>,
 {
@@ -91,7 +96,7 @@ where
 }
 
 /// Executes the image comparison command.
-/// 
+///
 /// Finds images similar to the provided reference image.
 pub async fn compare_cmd(
     image_path: PathBuf,
@@ -116,14 +121,21 @@ mod tests {
     fn test_resolve_query_pure_text() {
         let config = Config::default();
         let query = "scientific diagram";
-        
+
         let result = resolve_query(
             query,
             &config,
-            |text| Ok(vec![if text == "scientific diagram" { 1.0 } else { 0.0 }]),
-            |_| Ok(vec![0.5])
-        ).unwrap();
-        
+            |text| {
+                Ok(vec![if text == "scientific diagram" {
+                    1.0
+                } else {
+                    0.0
+                }])
+            },
+            |_| Ok(vec![0.5]),
+        )
+        .unwrap();
+
         assert_eq!(result, vec![1.0]);
     }
 
@@ -135,8 +147,8 @@ mod tests {
         config.tags = Some(tags);
 
         let query = "mytag in forest";
-        
-        // Mock embeddings: 
+
+        // Mock embeddings:
         // mytag -> [1.0, 0.0]
         // "in forest" -> [0.0, 1.0]
         // Result should be normalized([1.0, 1.0]) -> [0.707, 0.707]
@@ -144,15 +156,22 @@ mod tests {
             query,
             &config,
             |text| {
-                if text == "in forest" { Ok(vec![0.0, 1.0]) } 
-                else { Ok(vec![0.0, 0.0]) }
+                if text == "in forest" {
+                    Ok(vec![0.0, 1.0])
+                } else {
+                    Ok(vec![0.0, 0.0])
+                }
             },
             |path| {
-                if path.to_str().unwrap() == "path/to/img.jpg" { Ok(vec![1.0, 0.0]) }
-                else { Ok(vec![0.0, 0.0]) }
-            }
-        ).unwrap();
-        
+                if path.to_str().unwrap() == "path/to/img.jpg" {
+                    Ok(vec![1.0, 0.0])
+                } else {
+                    Ok(vec![0.0, 0.0])
+                }
+            },
+        )
+        .unwrap();
+
         assert!(result[0] > 0.707 && result[0] < 0.708);
         assert!(result[1] > 0.707 && result[1] < 0.708);
     }

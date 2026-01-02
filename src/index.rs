@@ -9,7 +9,7 @@ use std::time::UNIX_EPOCH;
 use walkdir::WalkDir;
 
 /// Recursively indexes a directory of images.
-/// 
+///
 /// Scans for supported image formats, checks for modifications, and processes images in parallel
 /// batches using available GPUs or CPU.
 pub async fn index_directory(

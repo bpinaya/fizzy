@@ -8,10 +8,7 @@ async fn test_db_upsert_and_search() {
     let db = Database::at_path(db_path).await.unwrap();
 
     let ids = vec!["img1.jpg".to_string(), "img2.jpg".to_string()];
-    let vectors = vec![
-        vec![1.0, 0.0, 0.0],
-        vec![0.0, 1.0, 0.0],
-    ];
+    let vectors = vec![vec![1.0, 0.0, 0.0], vec![0.0, 1.0, 0.0]];
     let mtimes = vec![12345, 12346];
 
     db.upsert_batch(ids, vectors, mtimes).await.unwrap();

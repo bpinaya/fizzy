@@ -82,7 +82,7 @@ fn patch(obj: &mut serde_json::Map<String, serde_json::Value>, key: &str, val: s
 
 impl SmartModel {
     /// Initializes a new model instance.
-    /// 
+    ///
     /// Downloads the model from Hugging Face Hub if not cached.
     pub fn new(model_type: String, use_gpu: bool, gpu_id: Option<usize>) -> Result<Self> {
         let device = if use_gpu {
@@ -249,7 +249,7 @@ impl SmartModel {
     }
 
     /// Preprocesses an image file into a tensor suitable for model inference.
-    /// 
+    ///
     /// Uses SIMD acceleration on CPU and Candle-based resizing on GPU.
     pub fn preprocess_image(&self, image_path: &Path) -> Result<Tensor> {
         preprocess_image(image_path, &self.device, self.resolution)
@@ -319,9 +319,8 @@ fn preprocess_image(image_path: &Path, device: &Device, resolution: (u32, u32)) 
             .map_err(|e| Error::msg(e.to_string()))?;
 
         let data = dst_image.into_vec();
-        let tensor =
-            Tensor::from_vec(data, (height as usize, width as usize, 3), &Device::Cpu)?
-                .permute((2, 0, 1))?;
+        let tensor = Tensor::from_vec(data, (height as usize, width as usize, 3), &Device::Cpu)?
+            .permute((2, 0, 1))?;
         let tensor = (tensor.to_dtype(candle_core::DType::F32)? / 255.0)?;
         Ok(tensor)
     } else {
@@ -330,10 +329,9 @@ fn preprocess_image(image_path: &Path, device: &Device, resolution: (u32, u32)) 
         let (orig_w, orig_h) = rgb_img.dimensions();
         let data = rgb_img.into_raw();
 
-        let tensor =
-            Tensor::from_vec(data, (orig_h as usize, orig_w as usize, 3), &Device::Cpu)?
-                .permute((2, 0, 1))? // (C, H, W)
-                .to_device(device)?;
+        let tensor = Tensor::from_vec(data, (orig_h as usize, orig_w as usize, 3), &Device::Cpu)?
+            .permute((2, 0, 1))? // (C, H, W)
+            .to_device(device)?;
 
         let tensor = (tensor.to_dtype(candle_core::DType::F32)? / 255.0)?;
 
@@ -358,13 +356,15 @@ mod tests {
         for pixel in img_buffer.pixels_mut() {
             *pixel = image::Rgb([255, 255, 255]);
         }
-        img_buffer.save_with_format(tmp_file.path(), image::ImageFormat::Jpeg).unwrap();
+        img_buffer
+            .save_with_format(tmp_file.path(), image::ImageFormat::Jpeg)
+            .unwrap();
 
         let tensor = preprocess_image(tmp_file.path(), &Device::Cpu, (224, 224)).unwrap();
-        
+
         // Shape should be (3, 224, 224)
         assert_eq!(tensor.dims(), &[3, 224, 224]);
-        
+
         // Values should be normalized to [0, 1]
         let data = tensor.flatten_all().unwrap().to_vec1::<f32>().unwrap();
         assert!(data.iter().all(|&v| (v - 1.0).abs() < 1e-6));

@@ -10,7 +10,7 @@ use dirs;
 use std::path::PathBuf;
 
 /// Returns the application data directory.
-/// 
+///
 /// On Linux, this is typically `~/.local/share/fizzy`.
 /// Falls back to `.fizzy` in the current directory if the data directory cannot be determined.
 pub fn get_data_dir() -> PathBuf {
@@ -20,4 +20,3 @@ pub fn get_data_dir() -> PathBuf {
         PathBuf::from(".fizzy")
     }
 }
-
